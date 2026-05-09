@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="보랄라 도우미">
+<meta name="theme-color" content="#FAF9F6">
+
+<!-- PWA 매니페스트 -->
+<link rel="manifest" href="manifest.json">
+
+<!-- 홈화면 아이콘 (인라인 SVG) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%237FB29E'/><text x='90' y='115' font-size='90' text-anchor='middle' fill='white' font-family='-apple-system'>🌿</text></svg>">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237FB29E'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='-apple-system'>🌿</text></svg>">
+
+<title>보랄라 · 블로그 도우미</title>
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-2: #F1EFE8;
+    --surface-3: #E8E5DA;
+    --border: #E5E2D8;
+    --border-strong: #C9C5B6;
+    --text: #2C2C2A;
+    --text-muted: #6F6E68;
+    --text-soft: #9A988F;
+    --accent: #1D9E75;
+    --accent-soft: #E1F5EE;
+    --accent-text: #085041;
+    --warn: #BA7517;
+    --warn-soft: #FAEEDA;
+    --danger: #A32D2D;
+    --danger-soft: #FCEBEB;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.05);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.08);
+    --safe-bottom: env(safe-area-inset-bottom, 0);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body { padding-bottom: calc(80px + var(--safe-bottom)); }
+
+  .header {
+    position: sticky; top: 0;
+    background: rgba(250, 249, 246, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header h1 {
+    font-size: 17px; font-weight: 600; margin: 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .header h1 .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .header .header-actions {
+    display: flex; gap: 6px;
+  }
+  .icon-btn {
+    background: transparent; border: 0;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .icon-btn:active { background: var(--surface-2); }
+  .icon-btn .badge-num {
+    position: absolute;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    border-radius: 10px;
+    padding: 1px 5px;
+    transform: translate(8px, -10px);
+    min-width: 16px;
+    text-align: center;
+  }
+
+  .container { padding: 16px; max-width: 720px; margin: 0 auto; }
+
+  .step-tabs {
+    display: flex; gap: 4px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    position: sticky; top: 64px;
+    z-index: 40;
+  }
+  .step-tabs button {
+    flex: 1; border: 0; background: transparent;
+    padding: 10px 8px; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); border-radius: 8px;
+  }
+  .step-tabs button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .card h2 {
+    font-size: 15px; font-weight: 600; margin: 0 0 12px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .card h2 .badge {
+    font-size: 11px; font-weight: 500;
+    background: var(--surface-2); color: var(--text-muted);
+    padding: 2px 8px; border-radius: 999px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); margin-bottom: 6px;
+  }
+  .field label .hint {
+    font-weight: 400; color: var(--text-soft); font-size: 12px;
+  }
+  .field label .required {
+    color: var(--danger); margin-left: 2px;
+  }
+
+  input[type="text"], input[type="url"], input[type="password"],
+  input[type="number"], textarea, select {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    border-radius: var(--radius);
+    line-height: 1.5;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  textarea.large { min-height: 180px; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236F6E68' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; min-width: 0; }
+
+  /* Buttons */
+  button.primary, button.secondary, button.ghost {
+    font-family: inherit; cursor: pointer;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 14px; font-weight: 500;
+    transition: all 0.12s;
+    -webkit-appearance: none; appearance: none;
+  }
+  button.primary {
+    background: var(--text); color: var(--surface);
+    border: 1px solid var(--text);
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+  }
+  button.primary:active { transform: scale(0.98); }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.secondary {
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  button.secondary:active { background: var(--surface-2); }
+  button.ghost {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid transparent;
+    padding: 8px 12px; font-size: 13px;
+  }
+  button.ghost:active { background: var(--surface-2); }
+
+  /* 카테고리 그리드 (상단 양식) */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .cat-grid button {
+    padding: 14px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .cat-grid button .cat-parent {
+    font-size: 11px; color: var(--text-soft);
+    display: block; margin-bottom: 2px;
+    font-weight: 400; letter-spacing: 0.3px;
+  }
+  .cat-grid button.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .cat-grid button.active .cat-parent {
+    color: var(--accent-text); opacity: 0.7;
+  }
+
+  /* 톤 선택 */
+  .tone-toggle {
+    display: flex;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    padding: 4px;
+    gap: 4px;
+  }
+  .tone-toggle button {
+    flex: 1;
+    border: 0; background: transparent;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .tone-toggle button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  /* 사진 업로드 */
+  .photo-drop {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 20px 14px;
+    text-align: center;
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .photo-drop.drag { border-color: var(--accent); background: var(--accent-soft); }
+  .photo-drop .drop-icon { font-size: 28px; margin-bottom: 6px; }
+  .photo-drop .drop-text { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+  .photo-drop .drop-text strong { color: var(--text); }
+  .photo-drop input[type="file"] { display: none; }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (min-width: 480px) {
+    .photo-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .photo-item {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+  .photo-item.dragging { opacity: 0.5; }
+  .photo-item.drag-over { border-color: var(--accent); border-width: 2px; }
+  .photo-item img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    pointer-events: none;
+  }
+  .photo-item .photo-num {
+    position: absolute;
+    top: 4px; left: 4px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .photo-item .photo-remove {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    border: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; line-height: 1;
+    cursor: pointer;
+  }
+  .photo-help {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* 카테고리별 양식 */
+  .cat-form {
+    display: none;
+    background: var(--accent-soft);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .cat-form.active { display: block; }
+  .cat-form .cat-form-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-text);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cat-form .field { margin-bottom: 10px; }
+  .cat-form .field label { color: var(--accent-text); }
+  .cat-form .field input,
+  .cat-form .field select,
+  .cat-form .field textarea {
+    background: var(--surface);
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  /* 결과 카드 */
+  .result-section {
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .result-section h3 {
+    font-size: 13px; font-weight: 600;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .result-content {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .result-actions {
+    display: flex; gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* 본문 미리보기 (모바일 360px) */
+  .preview-wrap {
+    background: var(--surface-2);
+    padding: 16px;
+    border-radius: var(--radius);
+    margin-top: 10px;
+  }
+  .preview-frame {
+    max-width: 360px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    padding: 18px 14px;
+    color: #333;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    font-size: 14px;
+  }
+  .preview-frame a { color: #2C5F4F; text-decoration: none; }
+  .preview-photo {
+    margin: 10px auto;
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 280px;
+  }
+  .preview-photo img {
+    width: 100%; display: block;
+  }
+  .preview-photo-placeholder {
+    background: #f0f0f0;
+    color: #888;
+    text-align: center;
+    padding: 30px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  /* 제목/태그 후보 칩 */
+  .chip-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .title-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .title-chip:active { background: var(--surface-2); }
+  .title-chip.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .title-chip .chip-label {
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .title-chip .chip-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .title-chip.selected .chip-label { color: var(--accent-text); }
+  .title-chip.selected .chip-text { color: var(--accent-text); font-weight: 500; }
+
+  .hashtag-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  /* 이력 */
+  .history-list {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .history-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    cursor: pointer;
+  }
+  .history-item:active { background: var(--surface-2); }
+  .history-item .h-title {
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .history-item .h-meta {
+    font-size: 11.5px; color: var(--text-soft);
+    display: flex; gap: 8px; align-items: center;
+  }
+  .history-item .h-cat {
+    background: var(--accent-soft); color: var(--accent-text);
+    padding: 1px 7px; border-radius: 10px;
+    font-size: 11px; font-weight: 500;
+  }
+  .history-empty {
+    text-align: center; color: var(--text-soft);
+    font-size: 13px; padding: 30px 10px;
+    background: var(--surface);
+    border-radius: var(--radius);
+  }
+
+  /* Loading */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    text-align: center;
+    max-width: 280px;
+    box-shadow: var(--shadow-lg);
+  }
+  .loading-spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--surface-3);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 14px; color: var(--text); margin: 0; }
+  .loading-hint { font-size: 12px; color: var(--text-soft); margin-top: 6px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: calc(20px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--surface);
+    padding: 12px 20px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0; pointer-events: none;
+    transition: all 0.25s;
+    z-index: 200;
+    max-width: calc(100% - 32px);
+    text-align: center;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(20, 20, 18, 0.5);
+    display: none; align-items: flex-end; justify-content: center;
+    z-index: 90;
+  }
+  @media (min-width: 600px) {
+    .modal-bg { align-items: center; padding: 20px; }
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding-bottom: calc(20px + var(--safe-bottom));
+  }
+  @media (min-width: 600px) {
+    .modal { border-radius: var(--radius-lg); }
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0 0 16px; color: var(--text-muted); font-size: 14px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .modal-actions > * { flex: 1; }
+
+  /* Info strip */
+  .info-strip {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    line-height: 1.55;
+  }
+  .info-strip.warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+
+  /* Char counter */
+  .char-count {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 16px;
+  }
+  .char-count > #autoBackupStatus {
+    font-size: 11px;
+    transition: opacity 0.3s;
+  }
+
+  /* Sticky bottom action */
+  .bottom-action {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to bottom, transparent, var(--bg) 30%);
+    padding: 20px 16px calc(16px + var(--safe-bottom));
+    z-index: 30;
+    pointer-events: none;
+  }
+  .bottom-action button {
+    pointer-events: auto;
+    box-shadow: 0 4px 20px rgba(29, 158, 117, 0.3);
+  }
+
+  /* Final result tabs */
+  .result-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .result-tabs::-webkit-scrollbar { display: none; }
+  .result-tabs button {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .result-tabs button.active {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+  }
+
+  .result-tab-panel { display: none; }
+  .result-tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-card">
+    <div class="loading-spinner"></div>
+    <p class="loading-text" id="loadingText">Claude가 글을 쓰고 있어요...</p>
+    <div class="loading-hint" id="loadingHint">사진을 보면서 분석 중 (30~60초)</div>
+  </div>
+</div>
+
+<header class="header">
+  <h1><span class="dot"></span>보랄라 도우미 <span style="font-size:11px; color:var(--text-soft); font-weight:400; margin-left:4px;">v3.1</span></h1>
+  <div class="header-actions">
+    <button class="icon-btn" id="settingsBtn" title="설정">⚙️</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="step-tabs">
+    <button class="active" data-tab="write">✏️ 작성</button>
+    <button data-tab="result">✨ 결과</button>
+    <button data-tab="history">📒 이력</button>
+  </div>
+
+  <!-- 작성 패널 -->
+  <section class="panel active" id="panel-write">
+
+    <div class="card" id="apiSetupCard">
+      <div class="info-strip">
+        <strong>💡 사용 안내</strong><br>
+        ① 카테고리/메모/사진 입력 후 "Claude로 보내기" 버튼<br>
+        ② 프롬프트가 자동 복사되고 claude.ai 새창이 열려요<br>
+        ③ 거기에 붙여넣고 사진 첨부해서 전송<br>
+        ④ 결과를 복사해 페이지로 돌아와서 "결과 붙여넣기"<br>
+        <span style="color: var(--accent-text); margin-top: 6px; display: inline-block;">✨ API 결제 안 써도 돼요 — claude.ai 무료 사용분 OK</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. 카테고리 선택 <span class="badge" id="selectedCatBadge">선택안함</span></h2>
+      <div class="cat-grid" id="catGrid">
+        <button data-cat="wedding-menu" data-parent="WEDDING" data-sub="메뉴 및 본식"><span class="cat-parent">WEDDING</span>메뉴 및 본식</button>
+        <button data-cat="wedding-shoot" data-parent="WEDDING" data-sub="웨딩 촬영"><span class="cat-parent">WEDDING</span>웨딩 촬영</button>
+        <button data-cat="wedding-dispute" data-parent="WEDDING" data-sub="본식 관련 분쟁"><span class="cat-parent">WEDDING</span>본식 관련 분쟁</button>
+        <button data-cat="cooking" data-parent="COOKING_BAKING" data-sub="요리/레시피"><span class="cat-parent">COOKING/BAKING</span>요리/레시피</button>
+        <button data-cat="baking" data-parent="COOKING_BAKING" data-sub="베이킹/레시피"><span class="cat-parent">COOKING/BAKING</span>베이킹/레시피</button>
+        <button data-cat="beauty" data-parent="SHOPPING" data-sub="뷰티"><span class="cat-parent">SHOPPING</span>뷰티</button>
+        <button data-cat="fashion" data-parent="SHOPPING" data-sub="패션"><span class="cat-parent">SHOPPING</span>패션</button>
+        <button data-cat="interior" data-parent="SHOPPING" data-sub="인테리어"><span class="cat-parent">SHOPPING</span>인테리어</button>
+        <button data-cat="restaurant" data-parent="PLAYING" data-sub="맛집/카페"><span class="cat-parent">PLAYING</span>맛집/카페</button>
+        <button data-cat="hobby" data-parent="PLAYING" data-sub="취미생활"><span class="cat-parent">PLAYING</span>취미생활</button>
+        <button data-cat="travel-domestic" data-parent="TRAVELING" data-sub="국내여행"><span class="cat-parent">TRAVELING</span>국내여행</button>
+        <button data-cat="travel-overseas" data-parent="TRAVELING" data-sub="해외여행"><span class="cat-parent">TRAVELING</span>해외여행</button>
+        <button data-cat="working" data-parent="WORKING" data-sub="업무"><span class="cat-parent">WORKING</span>업무</button>
+      </div>
+    </div>
+
+    <!-- 카테고리별 정보 양식 (동적으로 표시) -->
+    <div class="cat-form" id="catFormContainer"></div>
+
+    <div class="card">
+      <h2>2. 글 톤 선택</h2>
+      <div class="tone-toggle" id="toneToggle">
+        <button data-tone="essay" class="active">🌿 차분한 에세이</button>
+        <button data-tone="lively">☕ 활발한 수다</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. 메모 / 경험한 내용</h2>
+      <div class="field">
+        <label>임시 제목 또는 핵심 주제 <span class="hint">(선택)</span></label>
+        <input type="text" id="memoTitle" placeholder="예: 연남동 OO카페 / 갈비찜 레시피">
+      </div>
+      <div class="field">
+        <label>핵심 키워드 <span class="hint">(SEO 메인 키워드, 선택)</span></label>
+        <input type="text" id="memoKeyword" placeholder="예: 연남동 브런치, 압력솥 갈비찜">
+      </div>
+      <div class="field">
+        <label>경험한 내용 <span class="hint">(편하게 적기, 정리는 알아서)</span></label>
+        <textarea id="memoBody" class="large" placeholder="겪은 일, 느낀 점, 가격, 특이사항 등을 자유롭게 적어주세요.&#10;&#10;💡 키보드 우측 하단 🎤 마이크 버튼 누르면 말로 입력할 수 있어요!&#10;&#10;예시) 토요일 11시 도착, 웨이팅 30분. 에그베네딕트랑 팬케이크 시킴. 노른자 살아있어서 좋았고 팬케이크는 안 달았음. 둘이 5만원."></textarea>
+        <div class="char-count">
+          <span id="bodyCount">0자</span>
+          <span id="autoBackupStatus" style="float: left; color: var(--accent);"></span>
+        </div>
+      </div>
+      <div style="background: var(--accent-soft); border-radius: var(--radius); padding: 10px 12px; margin-top: 8px; font-size: 12px; color: var(--accent-text); line-height: 1.6;">
+        🎤 <strong>음성 입력 팁</strong> — 위 메모 칸을 탭하면 키보드가 뜨는데, <strong>키보드 우측 하단 🎤 마이크 버튼</strong>을 누르면 말한 내용이 자동으로 텍스트로 입력돼요. 길게 쓰실 때 진짜 편해요!
+      </div>
+      <div style="display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;">
+        <button class="ghost" id="recordBtn" style="flex: 1; min-width: 100px;">🎤 페이지에서 녹음</button>
+        <button class="ghost" id="copyMemoBtn" style="flex: 1; min-width: 100px;">📋 메모 복사</button>
+        <button class="ghost" id="downloadMemoBtn" style="flex: 1; min-width: 100px;">💾 텍스트 저장</button>
+        <button class="ghost" id="loadMemoBtn" style="flex: 1; min-width: 100px;">📂 불러오기</button>
+        <input type="file" id="loadMemoFile" accept=".txt" style="display: none;">
+      </div>
+      <div style="font-size: 11px; color: var(--text-soft); margin-top: 6px; line-height: 1.5;">
+        💡 <strong style="color: var(--warn);">아이폰 사파리는 페이지 새로고침 시 메모가 날아갈 수 있어요.</strong><br>
+        길게 작성하실 땐 중간중간 "텍스트 저장"으로 백업해주세요.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. 장소 정보 <span class="badge" id="placesCountBadge">선택</span></h2>
+      <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px;">
+        장소·가게·여행지 정보를 추가하면 본문 상단에 자동으로 정보 박스가 들어가요.<br>
+        <span style="color: var(--text-soft);">한 글에 여러 장소도 추가 가능 (맛집투어, 여행코스 등)</span>
+      </div>
+      <div id="placesList"></div>
+      <button class="secondary" id="addPlaceBtn" style="width: 100%; margin-top: 8px;">📍 장소 추가</button>
+    </div>
+
+    <div class="card">
+      <h2>5. 사진 첨부 <span class="badge" id="photoCountBadge">0장</span></h2>
+      <label for="photoInput" class="photo-drop" id="photoDrop">
+        <div class="drop-icon">📷</div>
+        <div class="drop-text">
+          <strong>사진 선택하기</strong><br>
+          여러 장 한꺼번에 가능 · 드래그로 순서 변경
+        </div>
+        <input type="file" id="photoInput" accept="image/*" multiple>
+      </label>
+      <div class="photo-grid" id="photoGrid"></div>
+      <div class="photo-help" id="photoHelp" style="display:none;">📌 길게 눌러서 드래그하면 순서 변경됩니다</div>
+    </div>
+
+  </section>
+
+  <!-- 결과 패널 -->
+  <section class="panel" id="panel-result">
+    <div id="resultEmpty" class="card">
+      <div style="text-align: center; color: var(--text-soft); padding: 40px 20px;">
+        <div style="font-size: 36px; margin-bottom: 10px;">✨</div>
+        <div style="font-size: 14px;">아직 작성된 결과가 없어요.<br>1번 탭에서 글을 작성해보세요.</div>
+      </div>
+    </div>
+
+    <div id="resultContent" style="display: none;">
+      <div class="result-tabs">
+        <button class="active" data-rtab="body">본문</button>
+        <button data-rtab="title">제목</button>
+        <button data-rtab="tags">해시태그</button>
+        <button data-rtab="seo">키워드/SEO</button>
+        <button data-rtab="preview">미리보기</button>
+      </div>
+
+      <div class="result-tab-panel active" id="rtab-body">
+        <div class="card">
+          <h2>📝 본문 <span class="badge" id="bodyLengthBadge">0자</span></h2>
+          <div class="result-content" id="resultBody"></div>
+          <div class="result-actions">
+            <button class="primary" id="copyBodyBtn" style="width: 100%;">📋 본문 HTML 복사</button>
+          </div>
+          <div style="font-size: 12px; color: var(--text-soft); margin-top: 8px; line-height: 1.5;">
+            네이버 블로그 글쓰기 → 점 세 개(⋮) → HTML 모드 → 붙여넣기
+          </div>
+        </div>
+      </div>
+
+      <div class="result-tab-panel" id="rtab-title">
+        <div class="card">
+          <h2>📌 제목 후보 5개</h2>
+          <div class="chip-list" id="titleChips"></div>
+        </div>
+      </div>
+
+      <div class="result-tab-panel" id="rtab-tags">
+        <div class="card">
+          <h2>🏷️ 해시태그</h2>
+          <div class="hashtag-box" id="hashtagBox"></div>
+          <div class="result-actions">
+            <button class="primary" id="copyTagsBtn" style="width: 100%;">📋 해시태그 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-tab-panel" id="rtab-seo">
+        <div class="card">
+          <h2>🔑 키워드 전략</h2>
+          <div class="result-content" id="resultKeyword"></div>
+        </div>
+        <div class="card">
+          <h2>📝 메타 설명</h2>
+          <div class="result-content" id="resultMeta"></div>
+        </div>
+        <div class="card">
+          <h2>✅ 발행 전 체크리스트</h2>
+          <div class="result-content" id="resultChecklist"></div>
+        </div>
+      </div>
+
+      <div class="result-tab-panel" id="rtab-preview">
+        <div class="card">
+          <h2>📱 모바일 미리보기</h2>
+          <div style="font-size: 12px; color: var(--text-soft); margin-bottom: 8px;">
+            네이버 블로그 모바일 화면 기준
+          </div>
+          <div class="preview-wrap">
+            <div class="preview-frame" id="previewFrame"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>📷 사진 다운로드</h2>
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+            업로드한 사진을 본문 순서대로 자동 정렬해서 압축 파일로 다운로드합니다.
+          </div>
+          <button class="primary" id="downloadPhotosBtn" style="width: 100%;">📦 사진 일괄 다운로드 (zip)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="primary" id="saveHistoryBtn" style="background: var(--accent); border-color: var(--accent);">📒 이력에 저장</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 이력 패널 -->
+  <section class="panel" id="panel-history">
+    <div class="card">
+      <h2>작성 이력 <span class="badge" id="historyCount">0개</span></h2>
+      <div class="row" style="margin-bottom: 12px;">
+        <select id="historyFilter">
+          <option value="all">전체 카테고리</option>
+        </select>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </div>
+    <div class="card">
+      <div class="row">
+        <button class="secondary" id="exportBtn">📤 백업</button>
+        <button class="secondary" id="importBtn">📥 불러오기</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none">
+    </div>
+  </section>
+
+</div>
+
+<!-- Sticky bottom 작성 버튼 (작성 탭일 때만) -->
+<div class="bottom-action" id="bottomAction">
+  <button class="primary" id="generateBtn">📋 Claude에게 보내기 (프롬프트 복사)</button>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<!-- 설정 모달 -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h3>⚙️ 설정</h3>
+    <p>이 도구는 API 키 없이 작동해요. claude.ai 무료 사용분으로 충분합니다.</p>
+
+    <div class="field">
+      <label>블로거 이름</label>
+      <input type="text" id="bloggerName" value="보랄라" placeholder="블로그 닉네임">
+      <div style="font-size: 11px; color: var(--text-soft); margin-top: 6px;">
+        프롬프트에 자동 포함되어 글의 톤·말투에 반영돼요
+      </div>
+    </div>
+
+    <div style="background: var(--surface-2); border-radius: var(--radius); padding: 12px; font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-top: 8px;">
+      <strong>💡 이 도구의 작동 방식</strong><br>
+      1. 페이지에서 메모/카테고리 입력<br>
+      2. 프롬프트가 자동 만들어져 클립보드에 복사<br>
+      3. claude.ai에 붙여넣고 사진 첨부 → 전송<br>
+      4. 결과를 다시 페이지에 붙여넣으면 자동 분석<br>
+      <br>
+      📒 이력 저장, 📷 사진 다운로드 등은 그대로 사용 가능
+    </div>
+
+    <input type="hidden" id="apiKeyInput">
+    <input type="hidden" id="modelSelect">
+
+    <div class="modal-actions">
+      <button class="secondary" id="settingsCancel">취소</button>
+      <button class="primary" id="settingsSave" style="width: auto;">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 확인 모달 -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">확인</h3>
+    <p id="confirmText">정말 진행할까요?</p>
+    <div class="modal-actions">
+      <button class="secondary" id="confirmCancel">취소</button>
+      <button class="primary" id="confirmOk" style="width: auto;">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 클립보드 복사 후 안내 모달 -->
+<div class="modal-bg" id="postCopyModal">
+  <div class="modal" style="max-width: 480px;">
+    <h3>📋 프롬프트가 복사됐어요</h3>
+    <p style="margin-bottom: 8px;">이제 claude.ai로 가서 붙여넣고 사진까지 첨부해주세요.</p>
+
+    <div style="background: var(--surface-2); border-radius: var(--radius); padding: 14px; font-size: 13px; line-height: 1.7; margin: 14px 0;">
+      <strong style="color: var(--accent-text);">📝 단계 안내</strong><br>
+      <span style="color: var(--text-muted);">
+        1. 아래 <strong>"claude.ai 새 창 열기"</strong> 버튼 클릭<br>
+        2. 입력창에 <strong>붙여넣기</strong> (이미 복사됨)<br>
+        3. <strong>📎 첨부 버튼</strong>으로 사진 <span id="postCopyModalPhotoCount">0</span>장 선택<br>
+        4. 전송 → 결과 받기 (30~60초)<br>
+        5. 결과를 <strong>전체 복사</strong>해서 다시 이 페이지로<br>
+        6. 아래 <strong>"결과 붙여넣기"</strong> 버튼 클릭
+      </span>
+    </div>
+
+    <div id="postCopyModalPhotoNote" style="display:none; background: var(--warn-soft); color: var(--warn); border-radius: var(--radius); padding: 10px 12px; font-size: 12.5px; line-height: 1.5; margin-bottom: 8px;">
+      💡 사진은 페이지에서 <strong>"📷 사진 일괄 다운로드"</strong>로 받은 후 claude.ai에 업로드하시면 순서대로 들어가요. (결과 화면 → 미리보기 탭에 다운로드 버튼)
+    </div>
+
+    <div class="modal-actions">
+      <button class="ghost" onclick="$('postCopyModal').classList.remove('show')">닫기</button>
+      <button class="secondary" onclick="openPasteResult()">📥 결과 붙여넣기</button>
+      <button class="primary" onclick="openClaudeAi()" style="width: auto;">🚀 claude.ai 열기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 결과 붙여넣기 모달 -->
+<div class="modal-bg" id="pasteResultModal">
+  <div class="modal" style="max-width: 600px;">
+    <h3>📥 Claude 결과 붙여넣기</h3>
+    <p>claude.ai에서 받은 결과를 통째로 복사해서 붙여넣어주세요.</p>
+    <textarea id="pasteResultInput" style="width: 100%; min-height: 200px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); font-family: inherit; font-size: 13px; line-height: 1.6;" placeholder='{"body_html": "...", "titles": [...], ...}'></textarea>
+    <div style="font-size: 11.5px; color: var(--text-soft); margin-top: 6px; line-height: 1.5;">
+      💡 JSON 형식 그대로 붙여넣으면 자동 분석돼요.<br>
+      💡 형식이 깨졌어도 본문만이라도 가져옵니다.
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" onclick="$('pasteResultModal').classList.remove('show')">취소</button>
+      <button class="primary" onclick="processPastedResult()" style="width: auto;">결과 처리</button>
+    </div>
+  </div>
+</div>
+
+<!-- 이력 상세 모달 -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal" style="max-width: 600px;">
+    <h3 id="detailTitle">제목</h3>
+    <div id="detailContent"></div>
+    <div class="modal-actions">
+      <button class="ghost" id="detailDelete" style="color: var(--danger); flex: 0;">삭제</button>
+      <div style="flex: 1;"></div>
+      <button class="secondary" id="detailClose">닫기</button>
+      <button class="primary" id="detailReuse" style="width: auto;">다시 보기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========================================
+// 카테고리 가이드 + 상단 양식 설정
+// ========================================
+const CATEGORY_CONFIG = {
+  'wedding-menu': {
+    title: '메뉴 및 본식',
+    tone: '실용적이고 정보 위주',
+    tips: ['메뉴 구성·가격대·인분수 같은 숫자 정보 명확히', '"강남 웨딩홀 식대" 같은 검색 키워드 의식', '음식·세팅 사진 위주'],
+    form: [
+      { key: 'venue', label: '웨딩홀명', placeholder: '예: OO컨벤션' },
+      { key: 'date', label: '본식 날짜', placeholder: '예: 2024년 5월' },
+      { key: 'price', label: '식대/가격대', placeholder: '예: 1인 8만원' },
+      { key: 'guests', label: '하객 수', placeholder: '예: 200명' }
+    ]
+  },
+  'wedding-shoot': {
+    title: '웨딩 촬영',
+    tone: '감성+실용 균형',
+    tips: ['스튜디오·드레스샵·헤메 정보가 검색 유입', '"OO스튜디오 후기" 키워드', '결과물+현장 분위기 컷 조합'],
+    form: [
+      { key: 'studio', label: '스튜디오명', placeholder: '예: OO스튜디오' },
+      { key: 'concept', label: '컨셉', placeholder: '예: 빈티지, 로맨틱' },
+      { key: 'price', label: '촬영비', placeholder: '예: 80만원' }
+    ]
+  },
+  'wedding-dispute': {
+    title: '본식 관련 분쟁',
+    tone: '진지하고 사실 중심',
+    tips: ['날짜·금액·당사자(익명) 같은 팩트 위주', '"웨딩 분쟁 사례" 키워드', '감정 절제, 사실 위주'],
+    form: [
+      { key: 'issue_date', label: '발생 시기', placeholder: '예: 2024년 3월' },
+      { key: 'issue_type', label: '분쟁 유형', placeholder: '예: 환불, 계약 위반' },
+      { key: 'amount', label: '관련 금액', placeholder: '예: 500만원' }
+    ]
+  },
+  'cooking': {
+    title: '요리/레시피',
+    tone: '친근하고 따라하기 쉬운',
+    tips: ['재료명 정확히 (다진마늘 1큰술 식)', '"OO 만드는법" 키워드를 제목 앞에', '완성컷+중간 단계 컷'],
+    form: [
+      { key: 'dish', label: '요리명', placeholder: '예: 푸딩 계란찜' },
+      { key: 'servings', label: '인분', placeholder: '예: 2인분' },
+      { key: 'time', label: '조리시간', placeholder: '예: 30분' },
+      { key: 'difficulty', label: '난이도', type: 'select', options: ['쉬움', '보통', '어려움'] }
+    ]
+  },
+  'baking': {
+    title: '베이킹/레시피',
+    tone: '정확하고 차분한',
+    tips: ['오븐 온도·시간·g 단위 분량 정확히', '"OO 만들기", "초보 베이킹" 키워드', '실패 포인트가 차별화'],
+    form: [
+      { key: 'item', label: '베이킹 메뉴', placeholder: '예: 마들렌' },
+      { key: 'oven_temp', label: '오븐 온도', placeholder: '예: 180도' },
+      { key: 'oven_time', label: '굽는 시간', placeholder: '예: 12분' }
+    ]
+  },
+  'beauty': {
+    title: '뷰티',
+    tone: '솔직하고 발랄',
+    tips: ['제품명·브랜드·구매처 정확히', '"OO 후기", "OO vs OO" 키워드', '발색샷/전후 비교사진 핵심'],
+    form: [
+      { key: 'product', label: '제품명', placeholder: '예: OO 립스틱' },
+      { key: 'brand', label: '브랜드', placeholder: '예: 샤넬' },
+      { key: 'price', label: '가격', placeholder: '예: 4.5만원' },
+      { key: 'where', label: '구매처', placeholder: '예: 올리브영' }
+    ]
+  },
+  'fashion': {
+    title: '패션',
+    tone: '트렌디하고 가벼운',
+    tips: ['브랜드명·사이즈·키/몸무게 정보', '"OO 코디", "OO 후기" 키워드', '전신컷+디테일컷+착용샷'],
+    form: [
+      { key: 'item', label: '아이템', placeholder: '예: 리넨 셔츠' },
+      { key: 'brand', label: '브랜드', placeholder: '예: COS' },
+      { key: 'size', label: '사이즈', placeholder: '예: S' },
+      { key: 'price', label: '가격', placeholder: '예: 12.9만원' }
+    ]
+  },
+  'interior': {
+    title: '인테리어',
+    tone: '분위기 위주, 정보 보조',
+    tips: ['제품 출처(브랜드/구매처) 필수', '"OO 인테리어", "셀프 인테리어" 키워드', '비포/애프터 또는 전체+포인트샷'],
+    form: [
+      { key: 'product', label: '제품명', placeholder: '예: 스튜디오무드 가스밸브커버' },
+      { key: 'brand', label: '브랜드', placeholder: '예: 스튜디오무드' },
+      { key: 'where', label: '구매처', placeholder: '예: 오늘의집' },
+      { key: 'price', label: '가격', placeholder: '예: 32,000원' }
+    ]
+  },
+  'restaurant': {
+    title: '맛집/카페',
+    tone: '감성+솔직 후기',
+    tips: ['지역명+메뉴 (예: "연남동 브런치") 강력 키워드', '대기시간·가격·주차 같은 실용 정보 필수', '음식 클로즈업+매장 전경+메뉴판'],
+    mapSearchFor: 'name', // 이 필드의 값으로 지도 검색
+    form: [
+      { key: 'name', label: '가게명', placeholder: '예: 카페 OO', required: true, withMapSearch: true, searchHint: 'name' },
+      { key: 'area', label: '지역', placeholder: '예: 연남동, 성수동' },
+      { key: 'address', label: '주소', placeholder: '예: 서울 마포구 연남로 ...' },
+      { key: 'map_url', label: '네이버 지도 URL', placeholder: 'https://map.naver.com/... 또는 https://naver.me/...', type: 'url' },
+      { key: 'hours', label: '영업시간', placeholder: '예: 11:00~22:00' },
+      { key: 'price', label: '가격대', placeholder: '예: 1인 1.5만원' },
+      { key: 'menu', label: '주문 메뉴', placeholder: '예: 에그베네딕트, 라떼' }
+    ]
+  },
+  'hobby': {
+    title: '취미생활',
+    tone: '편안하고 개인적인',
+    tips: ['구체적인 도구·비용·시간 투자량', '"OO 시작하기", "OO 입문" 키워드', '준비물 컷+결과물 컷'],
+    form: [
+      { key: 'hobby', label: '취미명', placeholder: '예: 도자기 클래스' },
+      { key: 'where', label: '장소', placeholder: '예: 성수동 OO공방' },
+      { key: 'price', label: '비용', placeholder: '예: 1회 5만원' }
+    ]
+  },
+  'travel-domestic': {
+    title: '국내여행',
+    tone: '정보+감성 균형',
+    tips: ['"OO 1박2일", "OO 가볼만한곳" 키워드', '교통·숙소·식사 동선 정리', '풍경+음식+숙소 조합'],
+    form: [
+      { key: 'destination', label: '여행지', placeholder: '예: 제주도', required: true, withMapSearch: true, searchHint: 'destination' },
+      { key: 'main_spot', label: '주요 방문지', placeholder: '예: 협재해수욕장, 성산일출봉', withMapSearch: true, searchHint: 'main_spot' },
+      { key: 'map_url', label: '네이버 지도 URL', placeholder: 'https://map.naver.com/... (대표 장소 1곳)', type: 'url' },
+      { key: 'duration', label: '기간', placeholder: '예: 2박3일' },
+      { key: 'season', label: '시기', placeholder: '예: 2024년 봄' },
+      { key: 'companion', label: '동행', placeholder: '예: 부부, 친구 2명' },
+      { key: 'budget', label: '예산', placeholder: '예: 둘이 50만원' }
+    ]
+  },
+  'travel-overseas': {
+    title: '해외여행',
+    tone: '정보 풍부, 환율·꿀팁',
+    tips: ['국가/도시명 제목 앞에', '비용·항공·숙소가 검색 핵심', '랜드마크+음식+거리 분위기'],
+    form: [
+      { key: 'country', label: '국가', placeholder: '예: 프랑스', required: true },
+      { key: 'city', label: '도시', placeholder: '예: 파리', withMapSearch: true, searchHint: 'city' },
+      { key: 'main_spot', label: '주요 방문지', placeholder: '예: 루브르 박물관', withMapSearch: true, searchHint: 'main_spot' },
+      { key: 'map_url', label: '네이버 지도 URL', placeholder: 'https://map.naver.com/... (대표 장소)', type: 'url' },
+      { key: 'duration', label: '기간', placeholder: '예: 5박7일' },
+      { key: 'season', label: '시기', placeholder: '예: 2024년 9월' },
+      { key: 'flight', label: '항공편/요금', placeholder: '예: 대한항공 110만원' },
+      { key: 'hotel', label: '숙소', placeholder: '예: 메리어트 파리' },
+      { key: 'budget', label: '총 예산', placeholder: '예: 1인 300만원' }
+    ]
+  },
+  'working': {
+    title: '업무',
+    tone: '전문적, 정보 위주',
+    tips: ['구체적 직무·툴·노하우 키워드', '"OO 업무", "OO 팁" 키워드', '업무 화면 캡처/도식'],
+    form: [
+      { key: 'topic', label: '주제', placeholder: '예: 노션 활용법' }
+    ]
+  }
+};
+
+// ========================================
+// 톤 가이드
+// ========================================
+const TONE_GUIDES = {
+  essay: `▷ 차분한 에세이 톤 (반드시 준수)
+- 종결: "~됨." "~였음." "~했더랬습니다." 같은 명사형 위주, 차분한 독백체
+- 도입: "요즘 들어 부쩍 ☁️" 같은 잔잔한 시작 권장
+- 중간중간 짧은 사색 한 줄 ("그래서일까, 그 자리가 점점 좋아졌음.")
+- 이모지는 절제 (단락에 0~1개, ☁️🌿🤍 같은 차분한 계열)
+- 마지막에만 "한 번 들여다보셔도 좋을 것 같아요. 정말 추천드려요 🤍" 톤으로 마무리
+- 감정의 흐름이 글의 뼈대가 되도록`,
+
+  lively: `▷ 활발한 수다 톤 (반드시 준수)
+- 종결: "~인데요." "~했었음." "~했더랬습니다." "~함." 자유롭게 섞기
+- 도입: "여러분 ☕ 좋아하시나요?!" 처럼 독자에게 말 거는 형태
+- 괄호 안 사족 적극 활용 ("(이거 진짜 안 비밀)" 같은)
+- 느낌표·물결표·이모지 자유롭게 — !!!! 💕✨🌿☕🥰
+- 체언 강조 표현 ("OO계의 명품", "OO의 대명사")
+- 가격·날짜 등 팩트는 정확히
+- 친구한테 수다 떠는 듯한 짧은 호흡`
+};
+
+// ========================================
+// 상태 관리
+// ========================================
+const STORAGE_KEY = 'blog_helper_v2_history';
+const SETTINGS_KEY = 'blog_helper_v2_settings';
+const DRAFT_KEY = 'blog_helper_v2_draft';
+
+let state = {
+  selectedCategory: null,
+  tone: 'essay',
+  catFormData: {},
+  photos: [],
+  places: [], // 장소 목록 [{id, name, address, map_url}]
+  result: null,
+  selectedTitleIndex: 0
+};
+
+let settings = {
+  apiKey: '',
+  model: 'claude-sonnet-4-6',
+  bloggerName: '보랄라'
+};
+
+function $(id) { return document.getElementById(id); }
+function $$(sel) { return document.querySelectorAll(sel); }
+
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    Object.assign(settings, s);
+  } catch (e) {}
+}
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+function saveHistory(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+function loadDraft() {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); }
+  catch (e) { return null; }
+}
+function saveDraft() {
+  const draft = {
+    cat: state.selectedCategory,
+    tone: state.tone,
+    catFormData: state.catFormData,
+    places: state.places,
+    title: $('memoTitle').value,
+    keyword: $('memoKeyword').value,
+    body: $('memoBody').value
+  };
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }
+  catch (e) {}
+}
+function clearDraft() { localStorage.removeItem(DRAFT_KEY); }
+
+// ========================================
+// 장소 관리 (모든 카테고리에서 사용 가능)
+// ========================================
+function addPlace() {
+  state.places.push({
+    id: 'pl_' + Date.now() + Math.random().toString(36).slice(2, 6),
+    name: '',
+    address: '',
+    map_url: ''
+  });
+  renderPlaces();
+  saveDraft();
+  // 새로 추가된 장소의 첫 입력칸으로 스크롤
+  setTimeout(() => {
+    const last = document.querySelector('.place-item:last-child input');
+    if (last) {
+      last.focus();
+      last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 100);
+}
+
+function removePlace(id) {
+  state.places = state.places.filter(p => p.id !== id);
+  renderPlaces();
+  saveDraft();
+}
+
+function renderPlaces() {
+  const list = $('placesList');
+  const badge = $('placesCountBadge');
+
+  if (state.places.length === 0) {
+    badge.textContent = '선택';
+    list.innerHTML = '';
+    return;
+  }
+
+  badge.textContent = state.places.length + '곳';
+
+  list.innerHTML = state.places.map((p, i) => `
+    <div class="place-item" data-id="${p.id}" style="background: var(--surface-2); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; position: relative;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: var(--text);">📍 장소 #${i + 1}</div>
+        <button class="ghost remove-place-btn" data-id="${p.id}" style="padding: 4px 8px; font-size: 12px; color: var(--danger);">✕ 제거</button>
+      </div>
+      <div class="field" style="margin-bottom: 8px;">
+        <label style="font-size: 11.5px;">가게/장소명</label>
+        <input type="text" data-place-key="name" data-id="${p.id}" placeholder="예: 카페 OO, 협재해수욕장" value="${(p.name || '').replace(/"/g, '&quot;')}" style="font-size: 14px; padding: 10px 12px;">
+      </div>
+      <button type="button" class="map-search-place-btn" data-id="${p.id}" style="width: 100%; padding: 10px; background: #FFF8E7; border: 1px solid #E8D89B; border-radius: 8px; font-size: 13px; color: #7A5C00; cursor: pointer; font-family: inherit; margin-bottom: 8px;">🔍 네이버 지도에서 검색</button>
+      <div class="field" style="margin-bottom: 8px;">
+        <label style="font-size: 11.5px;">주소 <span class="hint">(선택)</span></label>
+        <input type="text" data-place-key="address" data-id="${p.id}" placeholder="예: 서울 마포구 연남로 ..." value="${(p.address || '').replace(/"/g, '&quot;')}" style="font-size: 14px; padding: 10px 12px;">
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label style="font-size: 11.5px;">네이버 지도 URL</label>
+        <input type="url" data-place-key="map_url" data-id="${p.id}" placeholder="https://map.naver.com/... 또는 https://naver.me/..." value="${(p.map_url || '').replace(/"/g, '&quot;')}" style="font-size: 14px; padding: 10px 12px;">
+        ${p.map_url ? `
+          <div style="margin-top: 6px; padding: 8px 10px; background: #F0F8F4; border-radius: 6px; font-size: 11px; color: #2C5F4F;">
+            ✓ 등록됨 — 본문 상단에 정보 박스로 자동 추가됩니다
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  // 입력 처리
+  list.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', e => {
+      const id = e.target.dataset.id;
+      const key = e.target.dataset.placeKey;
+      const place = state.places.find(p => p.id === id);
+      if (place) {
+        place[key] = e.target.value;
+        // map_url이 변경되면 미리보기 박스 갱신을 위해 재렌더링 (다만 포커스 잃지 않게 주의)
+        if (key === 'map_url') {
+          // 미리보기 박스만 토글 (전체 재렌더링은 입력 끝나고)
+          const wrap = el.parentElement;
+          let preview = wrap.querySelector('div[style*="F0F8F4"]');
+          if (e.target.value && !preview) {
+            const div = document.createElement('div');
+            div.style.cssText = 'margin-top: 6px; padding: 8px 10px; background: #F0F8F4; border-radius: 6px; font-size: 11px; color: #2C5F4F;';
+            div.textContent = '✓ 등록됨 — 본문 상단에 정보 박스로 자동 추가됩니다';
+            wrap.appendChild(div);
+          } else if (!e.target.value && preview) {
+            preview.remove();
+          }
+        }
+        saveDraft();
+      }
+    });
+  });
+
+  // 삭제 버튼
+  list.querySelectorAll('.remove-place-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      removePlace(btn.dataset.id);
+    });
+  });
+
+  // 지도 검색 버튼
+  list.querySelectorAll('.map-search-place-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const place = state.places.find(p => p.id === btn.dataset.id);
+      if (!place || !place.name.trim()) {
+        showToast('먼저 장소 이름을 입력해주세요');
+        return;
+      }
+      const url = 'https://map.naver.com/p/search/' + encodeURIComponent(place.name.trim());
+      window.open(url, '_blank');
+      showToast('🗺️ 가게 클릭 → 주소창 URL 복사 → 위 URL 칸에 붙여넣기', 5000);
+    });
+  });
+}
+
+// ========================================
+// 토스트 / 모달
+// ========================================
+function showToast(msg, ms = 2200) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function showConfirm(title, text) {
+  return new Promise(resolve => {
+    $('confirmTitle').textContent = title;
+    $('confirmText').textContent = text;
+    $('confirmModal').classList.add('show');
+    const ok = () => { cleanup(); resolve(true); };
+    const cancel = () => { cleanup(); resolve(false); };
+    function cleanup() {
+      $('confirmModal').classList.remove('show');
+      $('confirmOk').removeEventListener('click', ok);
+      $('confirmCancel').removeEventListener('click', cancel);
+    }
+    $('confirmOk').addEventListener('click', ok);
+    $('confirmCancel').addEventListener('click', cancel);
+  });
+}
+
+function showLoading(text, hint) {
+  $('loadingText').textContent = text || 'Claude가 글을 쓰고 있어요...';
+  $('loadingHint').textContent = hint || '사진을 보면서 분석 중 (30~60초)';
+  $('loadingOverlay').classList.add('show');
+}
+function hideLoading() {
+  $('loadingOverlay').classList.remove('show');
+}
+
+// ========================================
+// 카테고리 선택 + 양식 표시
+// ========================================
+function selectCategory(catId, parent, sub) {
+  state.selectedCategory = { id: catId, parent, sub };
+  state.catFormData = {};
+  $$('#catGrid button').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === catId);
+  });
+  $('selectedCatBadge').textContent = sub;
+  renderCatForm();
+  saveDraft();
+}
+
+function renderCatForm() {
+  const container = $('catFormContainer');
+  if (!state.selectedCategory) {
+    container.classList.remove('active');
+    container.innerHTML = '';
+    return;
+  }
+  const config = CATEGORY_CONFIG[state.selectedCategory.id];
+  if (!config || !config.form || config.form.length === 0) {
+    container.classList.remove('active');
+    container.innerHTML = '';
+    return;
+  }
+
+  // 지도 URL 미리보기 (간단한 카드 형태)
+  function renderMapPreview(url) {
+    if (!url) return '';
+    const safeUrl = url.replace(/"/g, '&quot;');
+    return `<div style="margin-top:8px; padding:10px 12px; background:#F0F8F4; border-radius:8px; border:1px solid #C9DEC8; font-size:12px; line-height:1.5;">
+      <div style="color:#2C5F4F; font-weight:600; margin-bottom:4px;">📍 지도 URL 등록됨</div>
+      <a href="${safeUrl}" target="_blank" rel="noopener" style="color:#2C5F4F; word-break:break-all;">${safeUrl.length > 60 ? safeUrl.slice(0, 60) + '...' : safeUrl}</a>
+      <div style="color:#7FB29E; font-size:11px; margin-top:4px;">✓ 본문 상단에 정보 박스로 자동 추가됩니다</div>
+    </div>`;
+  }
+
+  container.classList.add('active');
+  container.innerHTML = `
+    <div class="cat-form-title">📋 ${config.title} 정보 (선택 입력)</div>
+    ${config.form.map(f => {
+      const val = state.catFormData[f.key] || '';
+      const required = f.required ? '<span class="required">*</span>' : '';
+      if (f.type === 'select') {
+        return `<div class="field">
+          <label>${f.label} ${required}</label>
+          <select data-key="${f.key}">
+            <option value="">선택...</option>
+            ${f.options.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+          </select>
+        </div>`;
+      }
+      const inputType = f.type === 'url' ? 'url' : 'text';
+
+      // 🔍 지도 검색 버튼 표시
+      const mapSearchBtn = f.withMapSearch
+        ? `<button type="button" class="map-search-btn" data-search-key="${f.key}" style="margin-top:6px; width:100%; padding:10px; background:#FFF8E7; border:1px solid #E8D89B; border-radius:8px; font-size:13px; color:#7A5C00; cursor:pointer; font-family:inherit;">🔍 네이버 지도에서 검색</button>`
+        : '';
+
+      // 지도 URL 칸이면 미리보기 영역 추가
+      const isMapUrl = f.key === 'map_url';
+      const mapPreview = isMapUrl
+        ? `<div class="map-url-preview" data-preview-key="${f.key}">${val ? renderMapPreview(val) : ''}</div>`
+        : '';
+
+      return `<div class="field">
+        <label>${f.label} ${required}</label>
+        <input type="${inputType}" data-key="${f.key}" placeholder="${(f.placeholder || '').replace(/"/g, '&quot;')}" value="${val.replace(/"/g, '&quot;')}">
+        ${mapSearchBtn}
+        ${mapPreview}
+      </div>`;
+    }).join('')}
+    ${config.form.some(f => f.key === 'map_url') ? `
+      <div style="font-size:11px; color:var(--accent-text); opacity:0.85; margin-top:8px; line-height:1.5;">
+        💡 지도 URL을 입력하면 본문 상단에 자동으로 위치 정보 박스가 들어가요
+      </div>
+    ` : ''}
+  `;
+
+  // 입력 변경 처리
+  container.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', e => {
+      const key = e.target.dataset.key;
+      state.catFormData[key] = e.target.value;
+      saveDraft();
+      // 지도 URL 입력 시 미리보기 업데이트
+      if (key === 'map_url') {
+        const preview = container.querySelector('[data-preview-key="map_url"]');
+        if (preview) preview.innerHTML = e.target.value ? renderMapPreview(e.target.value) : '';
+      }
+    });
+  });
+
+  // 🔍 지도 검색 버튼 클릭
+  container.querySelectorAll('.map-search-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const searchKey = btn.dataset.searchKey;
+      openNaverMapSearch(searchKey);
+    });
+  });
+}
+
+// ========================================
+// 네이버 지도 검색 새창 열기
+// ========================================
+function openNaverMapSearch(searchKey) {
+  const value = (state.catFormData[searchKey] || '').trim();
+  if (!value) {
+    showToast('먼저 검색할 이름을 입력해주세요');
+    return;
+  }
+
+  // 카테고리에 따라 검색어 조합 강화
+  const catId = state.selectedCategory?.id;
+  let query = value;
+
+  if (catId === 'restaurant') {
+    // 가게명 + 지역으로 더 정확하게
+    const area = (state.catFormData.area || '').trim();
+    if (area && searchKey === 'name') query = `${area} ${value}`;
+  } else if (catId === 'travel-domestic') {
+    // 여행지 컨텍스트 추가
+    const dest = (state.catFormData.destination || '').trim();
+    if (dest && searchKey !== 'destination') query = `${dest} ${value}`;
+  } else if (catId === 'travel-overseas') {
+    // 도시 컨텍스트 추가
+    const city = (state.catFormData.city || '').trim();
+    const country = (state.catFormData.country || '').trim();
+    if (city && searchKey === 'main_spot') query = `${city} ${value}`;
+    else if (country && searchKey === 'city') query = `${country} ${value}`;
+  }
+
+  const url = 'https://map.naver.com/p/search/' + encodeURIComponent(query);
+  window.open(url, '_blank');
+  showToast('🗺️ 검색 결과에서 → 가게 클릭 → 주소 복사 → URL 칸에 붙여넣기', 5000);
+}
+
+// ========================================
+// 사진 처리
+// ========================================
+function handlePhotoFiles(files) {
+  const arr = Array.from(files).filter(f => f.type.startsWith('image/'));
+  if (state.photos.length + arr.length > 50) {
+    showToast('사진은 최대 50장까지');
+    return;
+  }
+  arr.forEach(f => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      state.photos.push({
+        id: 'p' + Date.now() + Math.random().toString(36).slice(2, 6),
+        name: f.name,
+        dataUrl: e.target.result,
+        originalFile: f
+      });
+      renderPhotos();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function renderPhotos() {
+  const grid = $('photoGrid');
+  $('photoCountBadge').textContent = state.photos.length + '장';
+  $('photoHelp').style.display = state.photos.length >= 2 ? 'block' : 'none';
+
+  grid.innerHTML = '';
+  state.photos.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'photo-item';
+    el.draggable = true;
+    el.dataset.id = p.id;
+    el.dataset.idx = i;
+    el.innerHTML = `
+      <img src="${p.dataUrl}" alt="사진 ${i+1}">
+      <span class="photo-num">#${i+1}</span>
+      <button class="photo-remove" data-id="${p.id}">×</button>
+    `;
+    grid.appendChild(el);
+  });
+
+  grid.querySelectorAll('.photo-remove').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation(); e.preventDefault();
+      const id = btn.dataset.id;
+      state.photos = state.photos.filter(p => p.id !== id);
+      renderPhotos();
+    });
+  });
+
+  setupPhotoDragDrop(grid);
+  setupTouchDrag(grid);
+}
+
+function setupPhotoDragDrop(grid) {
+  let dragSrc = null;
+  grid.querySelectorAll('.photo-item').forEach(el => {
+    el.addEventListener('dragstart', e => {
+      dragSrc = el;
+      el.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      grid.querySelectorAll('.photo-item').forEach(x => x.classList.remove('drag-over'));
+    });
+    el.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (el !== dragSrc) el.classList.add('drag-over');
+    });
+    el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      el.classList.remove('drag-over');
+      if (dragSrc && el !== dragSrc) {
+        const fromIdx = parseInt(dragSrc.dataset.idx);
+        const toIdx = parseInt(el.dataset.idx);
+        const moved = state.photos.splice(fromIdx, 1)[0];
+        state.photos.splice(toIdx, 0, moved);
+        renderPhotos();
+      }
+    });
+  });
+}
+
+function setupTouchDrag(grid) {
+  let pressTimer = null;
+  let dragEl = null;
+  let touchStartY = 0;
+
+  grid.querySelectorAll('.photo-item').forEach(el => {
+    el.addEventListener('touchstart', e => {
+      if (e.target.classList.contains('photo-remove')) return;
+      touchStartY = e.touches[0].clientY;
+      pressTimer = setTimeout(() => {
+        dragEl = el;
+        el.classList.add('dragging');
+        if (navigator.vibrate) navigator.vibrate(30);
+      }, 350);
+    }, { passive: true });
+
+    el.addEventListener('touchmove', e => {
+      if (!dragEl) {
+        if (Math.abs(e.touches[0].clientY - touchStartY) > 10) {
+          clearTimeout(pressTimer);
+        }
+        return;
+      }
+      e.preventDefault();
+      const t = e.touches[0];
+      const overEl = document.elementFromPoint(t.clientX, t.clientY);
+      const targetItem = overEl?.closest?.('.photo-item');
+      grid.querySelectorAll('.photo-item').forEach(x => {
+        if (x !== dragEl) x.classList.toggle('drag-over', x === targetItem);
+      });
+    }, { passive: false });
+
+    el.addEventListener('touchend', e => {
+      clearTimeout(pressTimer);
+      if (!dragEl) return;
+      const t = e.changedTouches[0];
+      const overEl = document.elementFromPoint(t.clientX, t.clientY);
+      const targetItem = overEl?.closest?.('.photo-item');
+      if (targetItem && targetItem !== dragEl) {
+        const fromIdx = parseInt(dragEl.dataset.idx);
+        const toIdx = parseInt(targetItem.dataset.idx);
+        const moved = state.photos.splice(fromIdx, 1)[0];
+        state.photos.splice(toIdx, 0, moved);
+        renderPhotos();
+      } else {
+        dragEl.classList.remove('dragging');
+        grid.querySelectorAll('.photo-item').forEach(x => x.classList.remove('drag-over'));
+      }
+      dragEl = null;
+    });
+
+    el.addEventListener('touchcancel', () => {
+      clearTimeout(pressTimer);
+      if (dragEl) {
+        dragEl.classList.remove('dragging');
+        grid.querySelectorAll('.photo-item').forEach(x => x.classList.remove('drag-over'));
+      }
+      dragEl = null;
+    });
+  });
+}
+
+// ========================================
+// 프롬프트 생성
+// ========================================
+function buildSystemPrompt() {
+  const cat = state.selectedCategory;
+  const config = cat ? CATEGORY_CONFIG[cat.id] : null;
+  const toneGuide = TONE_GUIDES[state.tone];
+
+  return `당신은 한국 네이버 블로그 글쓰기 전문가입니다. 블로거 "${settings.bloggerName}"의 글을 도와주는 역할입니다.
+
+[블로그 카테고리]
+${cat ? `${cat.parent} > ${cat.sub}` : '(미선택)'}
+
+[카테고리별 작성 가이드]
+${config ? `- ${config.tone}\n- ${config.tips.join('\n- ')}` : ''}
+
+[글 톤 — 매우 중요]
+${toneGuide}
+
+[네이버 블로그 HTML 템플릿 — 반드시 준수]
+
+▷ 기본 본문
+- 모든 단락은 <div style="text-align:center;"> 로 중앙정렬
+- 기본 글꼴은 나눔바른고딕 15pt
+  → <span style="font-family:'나눔바른고딕'; font-size:15px;">본문</span>
+- 단락 사이 한 줄 띄우기: <br><br>
+- 사진 자리는 [사진 #1], [사진 #2] 형태로 표시
+
+▷ 소제목 (큰 강조 — 섹션 시작)
+<div style="text-align:center; margin: 24px 0 16px;">
+<span style="font-family:'나눔스퀘어'; font-size:20px; font-weight:bold; color:#2C5F4F; letter-spacing:-0.5px;">☁️ 여기에 소제목</span><br>
+<span style="display:inline-block; width:30px; height:2px; background:#7FB29E; margin-top:8px;"></span>
+</div>
+
+▷ 본문 강조 (인라인 키워드)
+- 1단계 하이라이트 (노랑): <span style="background-color:#fff5b1; padding:2px 4px;">중요 키워드</span>
+- 2단계 핵심 강조 (민트 박스): <span style="background-color:#E8F5EE; color:#2C5F4F; padding:3px 8px; border-radius:4px; font-weight:600;">제품명/장소명</span>
+
+▷ 순서 박스 (레시피·설치과정·여행코스 등 STEP이 있는 모든 글에 사용)
+**중요: 단계가 2개 이상 있는 작업/순서가 등장하면 반드시 이 박스 사용**
+
+<div style="text-align:left; max-width:90%; margin:14px auto; padding:16px 18px; background:#F0F8F4; border-left:3px solid #7FB29E; border-radius:6px;">
+<div style="font-family:'나눔스퀘어'; font-size:14px; color:#7FB29E; font-weight:bold; letter-spacing:1px; margin-bottom:8px;">◉ STEP 01</div>
+<div style="font-family:'나눔바른고딕'; font-size:15px; color:#333; line-height:1.7;">
+계란 4개를 풀고 쯔유 0.5큰술을 더해 체에 한 번 걸러줍니다.
+</div>
+</div>
+
+→ 두 번째 단계는 STEP 02, 세 번째는 STEP 03... 이렇게 계속
+
+▷ 정보 박스 (장소/제품 글의 본문 상단에 사용)
+맛집/카페/여행/인테리어/뷰티 글이면 본문 시작 직후에 이 박스 1개 자동 추가:
+
+<div style="text-align:left; max-width:90%; margin:0 auto 24px; padding:18px 20px; background:#F8F6F0; border-radius:10px; border:1px solid #E5DDC8;">
+<div style="font-family:'나눔스퀘어'; font-size:13px; color:#9A8B6A; font-weight:bold; letter-spacing:0.5px; margin-bottom:10px;">📍 INFORMATION</div>
+<div style="font-family:'나눔바른고딕'; font-size:14px; color:#444; line-height:1.9;">
+<strong>가게명</strong> 카페 OO<br>
+<strong>주소</strong> 서울 마포구 연남동...<br>
+<strong>영업</strong> 11:00~22:00<br>
+<strong>가격</strong> 1인 1.5만원<br>
+<strong>지도</strong> <a href="네이버지도URL" target="_blank" style="color:#2C5F4F;">네이버 지도에서 보기 →</a>
+</div>
+</div>
+
+▷ 인용/포인트 라인 (감성 한 줄, 에세이 톤일 때 가끔 사용)
+<div style="text-align:center; margin:20px 0;">
+<span style="font-family:'나눔명조'; font-size:16px; color:#7A8B7E; font-style:italic; line-height:1.8;">"감성적인 한 줄 멘트"</span>
+</div>
+
+▷ 마무리 영역 (글 마지막)
+<div style="text-align:center; margin-top:30px; padding:20px 0; border-top:1px solid #E5E2D8;">
+<span style="font-family:'나눔바른고딕'; font-size:14px; color:#888;">
+오늘도 좋은 하루 보내세요 🤍
+</span>
+</div>
+
+[비주얼 사용 규칙 — 매우 중요]
+1. 순서가 2개 이상 있는 모든 작업/단계는 반드시 STEP 박스 사용
+   (레시피, 설치 후기, 여행 코스, DIY, 조립 가이드, 베이킹 등)
+2. 장소/제품 정보가 있으면 본문 상단에 INFORMATION 박스 1개 자동 추가
+3. 소제목은 1글 안에 2~4개 사용, 너무 많이 쓰지 않기
+4. 하이라이트는 진짜 중요한 키워드에만 (1글 안에 5~10개)
+
+[사진 #N] 자리에 사진이 들어갑니다. 박스 안이 아닌, 박스 사이/뒤에 자연스럽게 배치하세요.
+
+[응답 형식 — 매우 중요]
+다른 어떤 텍스트도 출력하지 말고, 오직 아래 형식의 유효한 JSON 하나만 출력하세요.
+설명, 인사, 코드펜스(\`\`\`) 등 어떤 부가 텍스트도 절대 포함하지 마세요.
+응답 전체가 { 로 시작해 } 로 끝나는 JSON이어야 합니다.
+
+{
+  "body_html": "네이버 블로그에 그대로 붙여넣을 HTML 본문 (1500~2500자, 사진 자리는 [사진 #N]으로 표시)",
+  "titles": [
+    {"label": "감성형", "text": "..."},
+    {"label": "정보형", "text": "..."},
+    {"label": "궁금증유발형", "text": "..."},
+    {"label": "숫자활용형", "text": "..."},
+    {"label": "솔직후기형", "text": "..."}
+  ],
+  "main_keyword": "메인 키워드",
+  "sub_keywords": ["서브1", "서브2", "서브3"],
+  "longtail_keywords": ["롱테일1", "롱테일2", "롱테일3", "롱테일4", "롱테일5"],
+  "hashtags": ["#태그1", "#태그2", "#태그3", "#태그4", "#태그5", "#태그6", "#태그7", "#태그8", "#태그9", "#태그10", "#태그11", "#태그12", "#태그13", "#태그14", "#태그15", "#태그16", "#태그17", "#태그18", "#태그19", "#태그20"],
+  "meta_description": "검색 결과 미리보기용 80자 내외 요약",
+  "checklist": ["체크 항목1", "체크 항목2", "체크 항목3", "체크 항목4"]
+}`;
+}
+
+function buildUserPrompt() {
+  const cat = state.selectedCategory;
+  const config = cat ? CATEGORY_CONFIG[cat.id] : null;
+  const title = $('memoTitle').value.trim();
+  const keyword = $('memoKeyword').value.trim();
+  const body = $('memoBody').value.trim();
+
+  let formInfo = '';
+  if (config && config.form) {
+    const filled = config.form.filter(f => state.catFormData[f.key]).map(f => `- ${f.label}: ${state.catFormData[f.key]}`);
+    if (filled.length > 0) {
+      formInfo = `\n[${config.title} 상세 정보]\n${filled.join('\n')}\n`;
+    }
+  }
+
+  // 장소 정보 (모든 카테고리 공통, 본문 상단 INFORMATION 박스로 자동 변환됨)
+  let placesInfo = '';
+  const validPlaces = (state.places || []).filter(p => p.name || p.address || p.map_url);
+  if (validPlaces.length > 0) {
+    placesInfo = `\n[장소 정보] 본문 상단에 반드시 INFORMATION 박스로 표시해주세요. 장소가 여러 곳이면 각각 박스를 만들어 주세요.\n`;
+    validPlaces.forEach((p, i) => {
+      placesInfo += `\n장소 ${i + 1}:\n`;
+      if (p.name) placesInfo += `- 이름: ${p.name}\n`;
+      if (p.address) placesInfo += `- 주소: ${p.address}\n`;
+      if (p.map_url) placesInfo += `- 네이버 지도 URL: ${p.map_url}\n`;
+    });
+  }
+
+  const photoInfo = state.photos.length > 0
+    ? `\n[첨부 사진] 총 ${state.photos.length}장 — 메시지에 함께 첨부됨. 사진 내용을 분석해서 본문에 자연스럽게 녹이고, 사진 자리는 [사진 #1], [사진 #2] 식으로 본문 적절한 위치에 표시해 주세요. 사진 번호는 첨부된 순서와 일치합니다.`
+    : '';
+
+  return `블로그 글 작성 부탁드려요.
+
+[임시 제목/주제] ${title || '(메모 참고)'}
+[핵심 키워드] ${keyword || '(자동 추출)'}
+${formInfo}${placesInfo}
+[제 메모]
+${body || '(이미지 위주로 작성 부탁드려요)'}
+${photoInfo}
+
+위 정보를 바탕으로 정확한 JSON 형식으로 응답해 주세요.`;
+}
+
+// ========================================
+// API 호출
+// ========================================
+// ========================================
+// claude.ai로 보내기 - 프롬프트를 클립보드에 복사하고 claude.ai 새창 열기
+// ========================================
+function buildFullPrompt() {
+  const systemPrompt = buildSystemPrompt();
+  const userPrompt = buildUserPrompt();
+
+  let fullPrompt = systemPrompt + '\n\n---\n\n' + userPrompt;
+
+  if (state.photos.length > 0) {
+    fullPrompt += '\n\n[안내] 이 메시지에 사진 ' + state.photos.length + '장을 함께 첨부해서 보낼게요. 각 사진의 순서는 #1, #2... 순서이며, 본문 [사진 #N] 자리에 그대로 넣으면 됩니다.';
+  }
+
+  return fullPrompt;
+}
+
+async function copyPromptToClipboard() {
+  const prompt = buildFullPrompt();
+
+  // 사파리에서도 잘 작동하는 fallback 포함
+  try {
+    await navigator.clipboard.writeText(prompt);
+    return true;
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = prompt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+}
+
+async function generateContent() {
+  if (!state.selectedCategory) { showToast('카테고리를 선택해 주세요'); return; }
+  const body = $('memoBody').value.trim();
+  if (!body && state.photos.length === 0) {
+    showToast('메모를 작성하거나 사진을 첨부해 주세요');
+    return;
+  }
+
+  // 프롬프트를 클립보드에 복사
+  const ok = await copyPromptToClipboard();
+  if (!ok) {
+    showToast('⚠️ 클립보드 복사 실패. 다시 시도해주세요', 4000);
+    return;
+  }
+
+  // 사진이 있으면 zip 자동 다운로드 안내
+  const hasPhotos = state.photos.length > 0;
+
+  // claude.ai 새 탭 열기 안내
+  $('postCopyModalPhotoCount').textContent = state.photos.length;
+  $('postCopyModalPhotoNote').style.display = hasPhotos ? 'block' : 'none';
+  $('postCopyModal').classList.add('show');
+}
+
+// claude.ai 새창 열기
+function openClaudeAi() {
+  $('postCopyModal').classList.remove('show');
+  // 사파리 대응 - 사용자 클릭 직후라서 팝업 차단 안 됨
+  window.open('https://claude.ai/new', '_blank');
+}
+
+// 결과를 직접 붙여넣기 모달 열기
+function openPasteResult() {
+  $('postCopyModal').classList.remove('show');
+  $('pasteResultInput').value = '';
+  $('pasteResultModal').classList.add('show');
+  setTimeout(() => $('pasteResultInput').focus(), 100);
+}
+
+// 붙여넣은 결과 처리
+function processPastedResult() {
+  const text = $('pasteResultInput').value.trim();
+  if (!text) {
+    showToast('붙여넣을 결과가 없어요');
+    return;
+  }
+
+  // JSON 파싱 시도
+  let json = null;
+  try {
+    let cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
+    json = JSON.parse(cleaned);
+  } catch (e) {
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    if (start !== -1 && end !== -1) {
+      try { json = JSON.parse(text.slice(start, end + 1)); } catch (e2) {}
+    }
+  }
+
+  if (!json || !json.body_html) {
+    // JSON 형식 아니면 본문만 그대로 받기
+    if (text.length > 100) {
+      json = {
+        body_html: text,
+        titles: [{ label: '제목', text: '제목을 직접 입력해주세요' }],
+        hashtags: [],
+        main_keyword: '',
+        sub_keywords: [],
+        longtail_keywords: [],
+        meta_description: '',
+        checklist: []
+      };
+      showToast('⚠️ JSON 형식이 아니어서 본문만 가져왔어요', 3500);
+    } else {
+      showToast('⚠️ 결과 형식을 알아볼 수 없어요', 3500);
+      return;
+    }
+  }
+
+  // 누락 필드 채우기
+  if (!json.titles || !Array.isArray(json.titles)) json.titles = [];
+  if (!json.hashtags || !Array.isArray(json.hashtags)) json.hashtags = [];
+
+  state.result = json;
+  state.selectedTitleIndex = 0;
+  $('pasteResultModal').classList.remove('show');
+  renderResult();
+  switchTab('result');
+  showToast('✨ 결과를 받았어요!');
+}
+
+
+// ========================================
+// 결과 렌더링
+// ========================================
+function renderResult() {
+  if (!state.result) {
+    $('resultEmpty').style.display = 'block';
+    $('resultContent').style.display = 'none';
+    return;
+  }
+  $('resultEmpty').style.display = 'none';
+  $('resultContent').style.display = 'block';
+
+  const r = state.result;
+
+  // 본문
+  const bodyText = r.body_html || '';
+  $('resultBody').textContent = bodyText;
+  const plainLen = bodyText.replace(/<[^>]+>/g, '').length;
+  $('bodyLengthBadge').textContent = plainLen.toLocaleString() + '자';
+
+  // 제목
+  const titleChips = $('titleChips');
+  titleChips.innerHTML = '';
+  (r.titles || []).forEach((t, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'title-chip' + (i === state.selectedTitleIndex ? ' selected' : '');
+    chip.innerHTML = `
+      <div class="chip-label">${t.label || ''}</div>
+      <div class="chip-text">${t.text || ''}</div>
+    `;
+    chip.addEventListener('click', () => {
+      state.selectedTitleIndex = i;
+      navigator.clipboard.writeText(t.text);
+      showToast('제목 복사됨: ' + t.text.slice(0, 20) + '...');
+      renderResult();
+    });
+    titleChips.appendChild(chip);
+  });
+
+  // 해시태그
+  const hashtags = (r.hashtags || []).join(' ');
+  $('hashtagBox').textContent = hashtags;
+
+  // 키워드
+  const kwText = `▶ 메인 키워드 (본문 5~7회 반복 권장)
+${r.main_keyword || ''}
+
+▶ 서브 키워드
+${(r.sub_keywords || []).map(k => '· ' + k).join('\n')}
+
+▶ 롱테일 키워드 (검색 자동완성 형태)
+${(r.longtail_keywords || []).map(k => '· ' + k).join('\n')}`;
+  $('resultKeyword').textContent = kwText;
+
+  // 메타
+  $('resultMeta').textContent = r.meta_description || '';
+
+  // 체크리스트
+  $('resultChecklist').textContent = (r.checklist || []).map((c, i) => `${i+1}. ${c}`).join('\n\n');
+
+  // 미리보기
+  renderPreview();
+}
+
+function renderPreview() {
+  const r = state.result;
+  if (!r) return;
+
+  const frame = $('previewFrame');
+  let html = r.body_html || '';
+
+  // [사진 #N] 자리에 실제 사진 미리보기 박기
+  html = html.replace(/\[사진\s*#?\s*(\d+)\]/g, (match, n) => {
+    const idx = parseInt(n) - 1;
+    if (state.photos[idx]) {
+      return `<div class="preview-photo"><img src="${state.photos[idx].dataUrl}" alt="사진 ${n}"></div>`;
+    }
+    return `<div class="preview-photo-placeholder">📷 사진 ${n}<br>(이 자리에 들어갈 사진)</div>`;
+  });
+
+  frame.innerHTML = html;
+}
+
+// ========================================
+// 본문/태그 복사
+// ========================================
+function copyBody() {
+  const text = state.result?.body_html || '';
+  if (!text) { showToast('복사할 내용이 없어요'); return; }
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('본문 복사됨 · 네이버 블로그 HTML 모드에 붙여넣기');
+  });
+}
+
+function copyTags() {
+  const text = (state.result?.hashtags || []).join(' ');
+  if (!text) { showToast('복사할 태그가 없어요'); return; }
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('해시태그 복사됨');
+  });
+}
+
+// ========================================
+// 사진 일괄 다운로드 (JSZip 없이 개별 다운로드)
+// ========================================
+async function downloadPhotos() {
+  if (state.photos.length === 0) {
+    showToast('다운로드할 사진이 없어요');
+    return;
+  }
+
+  const ok = await showConfirm('사진 다운로드',
+    `사진 ${state.photos.length}장을 순서대로 다운로드합니다.\n다운로드 후 네이버 블로그에 순서대로 업로드하면 [사진 #1], [사진 #2] 자리에 들어갑니다.`);
+  if (!ok) return;
+
+  for (let i = 0; i < state.photos.length; i++) {
+    const p = state.photos[i];
+    const num = String(i + 1).padStart(2, '0');
+    const ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0];
+    const filename = `사진_${num}${ext}`;
+
+    const a = document.createElement('a');
+    a.href = p.dataUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    await new Promise(r => setTimeout(r, 250));
+  }
+  showToast(`${state.photos.length}장 다운로드 시작!`);
+}
+
+// ========================================
+// 이력 저장 / 렌더링
+// ========================================
+function saveResultToHistory() {
+  if (!state.result) { showToast('저장할 결과가 없어요'); return; }
+
+  const titles = state.result.titles || [];
+  const selectedTitle = titles[state.selectedTitleIndex]?.text || titles[0]?.text || '제목 없음';
+
+  const item = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    category: state.selectedCategory,
+    tone: state.tone,
+    title: selectedTitle,
+    titles: titles,
+    body_html: state.result.body_html,
+    hashtags: state.result.hashtags,
+    main_keyword: state.result.main_keyword,
+    sub_keywords: state.result.sub_keywords,
+    longtail_keywords: state.result.longtail_keywords,
+    meta_description: state.result.meta_description,
+    checklist: state.result.checklist,
+    photo_count: state.photos.length,
+    cat_form: state.catFormData
+  };
+
+  const arr = loadHistory();
+  arr.unshift(item);
+  saveHistory(arr);
+  renderHistory();
+  showToast('이력에 저장됐어요 📒');
+}
+
+function renderHistory() {
+  const arr = loadHistory();
+  $('historyCount').textContent = arr.length + '개';
+
+  // 카테고리 필터
+  const filter = $('historyFilter');
+  const currentFilter = filter.value || 'all';
+  const cats = [...new Set(arr.filter(x => x.category).map(x => x.category.sub))];
+  filter.innerHTML = '<option value="all">전체 카테고리</option>' +
+    cats.map(c => `<option value="${c}" ${c === currentFilter ? 'selected' : ''}>${c}</option>`).join('');
+
+  const filtered = currentFilter === 'all'
+    ? arr
+    : arr.filter(x => x.category && x.category.sub === currentFilter);
+
+  const list = $('historyList');
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="history-empty">아직 저장된 글이 없어요</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(item => {
+    const d = new Date(item.date);
+    const dateStr = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+    const catLabel = item.category ? `<span class="h-cat">${item.category.sub}</span>` : '';
+    return `<li class="history-item" data-id="${item.id}">
+      <div class="h-title">${escapeHtml(item.title)}</div>
+      <div class="h-meta">${catLabel}<span>${dateStr}</span><span>${item.photo_count || 0}장</span></div>
+    </li>`;
+  }).join('');
+
+  list.querySelectorAll('.history-item').forEach(el => {
+    el.addEventListener('click', () => openHistoryDetail(parseInt(el.dataset.id)));
+  });
+}
+
+function escapeHtml(s) {
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function openHistoryDetail(id) {
+  const arr = loadHistory();
+  const item = arr.find(x => x.id === id);
+  if (!item) return;
+
+  const d = new Date(item.date);
+  const dateStr = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+
+  $('detailTitle').textContent = item.title;
+  $('detailContent').innerHTML = `
+    <div style="color:var(--text-muted); font-size:12px; margin-bottom:14px;">
+      ${item.category ? item.category.parent + ' > ' + item.category.sub + ' · ' : ''}${dateStr}
+    </div>
+    <div style="font-size:11px; color:var(--text-soft); margin-bottom:6px;">📱 본문 미리보기</div>
+    <div style="background:white; border:1px solid var(--border); padding:14px; border-radius:8px; margin-bottom:12px; max-width: 360px; margin-left: auto; margin-right: auto; color:#333; font-size: 13px;">${(item.body_html || '').replace(/\[사진\s*#?\s*(\d+)\]/g, '<div style="margin: 10px auto; padding: 20px 10px; background: #f0f0f0; border-radius: 8px; color: #888; font-size: 11px; text-align:center;">📷 사진 $1</div>')}</div>
+    <details style="margin-bottom:12px;">
+      <summary style="cursor:pointer; font-size:12px; color:var(--text-muted);">HTML 원본 보기</summary>
+      <pre style="background:var(--surface-2); padding:10px; border-radius:6px; font-size:11px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; margin-top:6px;">${escapeHtml(item.body_html || '')}</pre>
+    </details>
+    ${item.hashtags ? `<div style="font-size:13px; margin-bottom:10px;"><strong style="color:var(--text-muted);">해시태그</strong><br>${escapeHtml((item.hashtags || []).join(' '))}</div>` : ''}
+    ${item.main_keyword ? `<div style="font-size:13px;"><strong style="color:var(--text-muted);">메인 키워드</strong> ${escapeHtml(item.main_keyword)}</div>` : ''}
+  `;
+
+  $('detailModal').classList.add('show');
+
+  $('detailDelete').onclick = async () => {
+    if (await showConfirm('삭제 확인', '이 글을 이력에서 삭제할까요?')) {
+      const arr2 = loadHistory().filter(x => x.id !== id);
+      saveHistory(arr2);
+      $('detailModal').classList.remove('show');
+      renderHistory();
+      showToast('삭제됐어요');
+    }
+  };
+  $('detailClose').onclick = () => $('detailModal').classList.remove('show');
+  $('detailReuse').onclick = () => {
+    state.result = {
+      body_html: item.body_html,
+      titles: item.titles || [{label: '저장된 제목', text: item.title}],
+      hashtags: item.hashtags || [],
+      main_keyword: item.main_keyword || '',
+      sub_keywords: item.sub_keywords || [],
+      longtail_keywords: item.longtail_keywords || [],
+      meta_description: item.meta_description || '',
+      checklist: item.checklist || []
+    };
+    state.selectedTitleIndex = 0;
+    renderResult();
+    switchTab('result');
+    $('detailModal').classList.remove('show');
+  };
+}
+
+// ========================================
+// 탭 전환
+// ========================================
+function switchTab(name) {
+  $$('.step-tabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === name);
+  });
+  $$('.panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + name);
+  });
+  // 작성 탭일 때만 sticky 버튼 보이기
+  $('bottomAction').style.display = name === 'write' ? 'block' : 'none';
+  // 위로 스크롤
+  window.scrollTo(0, 0);
+}
+
+function switchResultTab(name) {
+  $$('.result-tabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.rtab === name);
+  });
+  $$('.result-tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'rtab-' + name);
+  });
+}
+
+// ========================================
+// 초기화 및 이벤트 바인딩
+// ========================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadSettings();
+
+  // API 키 안내
+  if (!settings.apiKey) {
+    $('apiSetupCard').style.display = 'block';
+  }
+
+  // 카테고리 클릭
+  $$('#catGrid button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectCategory(btn.dataset.cat, btn.dataset.parent, btn.dataset.sub);
+    });
+  });
+
+  // 톤 토글
+  $$('#toneToggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tone = btn.dataset.tone;
+      $$('#toneToggle button').forEach(b => b.classList.toggle('active', b === btn));
+      saveDraft();
+    });
+  });
+
+  // 메인 탭
+  $$('.step-tabs button').forEach(b => {
+    b.addEventListener('click', () => switchTab(b.dataset.tab));
+  });
+
+  // 결과 서브 탭
+  $$('.result-tabs button').forEach(b => {
+    b.addEventListener('click', () => switchResultTab(b.dataset.rtab));
+  });
+
+  // 본문 글자수 + 자동 백업 표시
+  let backupTimer = null;
+  function showAutoBackupStatus() {
+    const el = $('autoBackupStatus');
+    if (!el) return;
+    el.textContent = '✓ 임시저장됨';
+    clearTimeout(backupTimer);
+    backupTimer = setTimeout(() => { el.textContent = ''; }, 1500);
+  }
+  $('memoBody').addEventListener('input', e => {
+    $('bodyCount').textContent = e.target.value.length.toLocaleString() + '자';
+    saveDraft();
+    showAutoBackupStatus();
+  });
+  $('memoTitle').addEventListener('input', () => { saveDraft(); showAutoBackupStatus(); });
+  $('memoKeyword').addEventListener('input', () => { saveDraft(); showAutoBackupStatus(); });
+
+  // 메모 백업 버튼들
+  $('copyMemoBtn').addEventListener('click', () => {
+    const title = $('memoTitle').value;
+    const keyword = $('memoKeyword').value;
+    const body = $('memoBody').value;
+    if (!title && !keyword && !body) {
+      showToast('복사할 메모가 없어요');
+      return;
+    }
+    const text = `[제목] ${title}\n[키워드] ${keyword}\n\n${body}`;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('📋 메모가 클립보드에 복사됐어요');
+    }).catch(() => {
+      // 사파리에서 clipboard API 안 될 때 fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('📋 복사됐어요'); }
+      catch (e) { showToast('복사 실패. 직접 선택해서 복사해주세요'); }
+      document.body.removeChild(ta);
+    });
+  });
+
+  $('downloadMemoBtn').addEventListener('click', () => {
+    const title = $('memoTitle').value;
+    const keyword = $('memoKeyword').value;
+    const body = $('memoBody').value;
+    if (!title && !keyword && !body) {
+      showToast('저장할 메모가 없어요');
+      return;
+    }
+    const cat = state.selectedCategory ? state.selectedCategory.sub : '메모';
+    const dt = new Date();
+    const ts = `${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}_${String(dt.getHours()).padStart(2,'0')}${String(dt.getMinutes()).padStart(2,'0')}`;
+    const text = `[블로그 메모 백업]\n작성일: ${dt.toLocaleString('ko-KR')}\n카테고리: ${cat}\n톤: ${state.tone}\n\n[제목]\n${title}\n\n[키워드]\n${keyword}\n\n[본문 메모]\n${body}\n`;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `메모_${cat}_${ts}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('💾 메모 파일 다운로드됨');
+  });
+
+  $('loadMemoBtn').addEventListener('click', () => $('loadMemoFile').click());
+
+  // 🎤 페이지 자체 음성 인식 (Web Speech API)
+  let recognition = null;
+  let isRecording = false;
+  const recordBtn = $('recordBtn');
+
+  // SpeechRecognition 지원 확인
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    recordBtn.style.display = 'none'; // 미지원이면 버튼 숨김
+  } else {
+    recordBtn.addEventListener('click', () => {
+      if (isRecording) {
+        // 녹음 중지
+        if (recognition) recognition.stop();
+        return;
+      }
+
+      // 새 인식 시작
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ko-KR';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      const memoBody = $('memoBody');
+      const startText = memoBody.value;
+      const startPos = startText.length;
+      let finalText = '';
+
+      recognition.onstart = () => {
+        isRecording = true;
+        recordBtn.innerHTML = '⏹ 녹음 중지 (말하는 중...)';
+        recordBtn.style.background = 'var(--danger-soft)';
+        recordBtn.style.color = 'var(--danger)';
+        recordBtn.style.borderColor = 'var(--danger)';
+        showToast('🎤 녹음 시작 - 자유롭게 말씀하세요');
+      };
+
+      recognition.onresult = (event) => {
+        let interimText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalText += event.results[i][0].transcript + ' ';
+          } else {
+            interimText += event.results[i][0].transcript;
+          }
+        }
+        const sep = startText && !startText.endsWith('\n') ? '\n' : '';
+        memoBody.value = startText + sep + finalText + interimText;
+        $('bodyCount').textContent = memoBody.value.length.toLocaleString() + '자';
+      };
+
+      recognition.onerror = (event) => {
+        console.error('[음성인식 오류]', event.error);
+        if (event.error === 'no-speech') {
+          showToast('⚠️ 말소리가 안 들려요. 다시 시도해주세요', 3000);
+        } else if (event.error === 'not-allowed') {
+          showToast('🎤 마이크 권한을 허용해주세요', 3500);
+        } else {
+          showToast('⚠️ 녹음 오류: ' + event.error, 3000);
+        }
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        recordBtn.innerHTML = '🎤 페이지에서 녹음';
+        recordBtn.style.background = '';
+        recordBtn.style.color = '';
+        recordBtn.style.borderColor = '';
+        saveDraft();
+        if (finalText) {
+          showToast('✓ 녹음 완료 (' + finalText.length + '자)');
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        showToast('녹음 시작 실패: ' + e.message, 3000);
+        isRecording = false;
+      }
+    });
+  }
+
+  $('loadMemoFile').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const text = ev.target.result;
+      // [제목], [키워드], [본문 메모] 추출
+      const titleMatch = text.match(/\[제목\]\s*\n([\s\S]*?)(?=\n\[|\n\n|$)/);
+      const kwMatch = text.match(/\[키워드\]\s*\n([\s\S]*?)(?=\n\[|\n\n|$)/);
+      const bodyMatch = text.match(/\[본문 메모\]\s*\n([\s\S]*?)$/);
+
+      if (titleMatch || kwMatch || bodyMatch) {
+        if (titleMatch) $('memoTitle').value = titleMatch[1].trim();
+        if (kwMatch) $('memoKeyword').value = kwMatch[1].trim();
+        if (bodyMatch) $('memoBody').value = bodyMatch[1].trim();
+        $('bodyCount').textContent = $('memoBody').value.length.toLocaleString() + '자';
+        saveDraft();
+        showToast('📂 메모 불러왔어요');
+      } else {
+        // 형식 다르면 본문에 통째로 붙임
+        $('memoBody').value = text;
+        $('bodyCount').textContent = text.length.toLocaleString() + '자';
+        saveDraft();
+        showToast('📂 텍스트 본문에 불러왔어요');
+      }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  });
+
+  // 페이지 떠날 때 메모가 있으면 경고
+  window.addEventListener('beforeunload', e => {
+    const hasMemo = $('memoBody').value.trim().length > 50;
+    if (hasMemo && !state.result) {
+      e.preventDefault();
+      e.returnValue = '작성 중인 메모가 있어요. 저장 안 하고 나가시겠어요?';
+      return e.returnValue;
+    }
+  });
+
+  // 사진 업로드
+  const drop = $('photoDrop');
+  const input = $('photoInput');
+  input.addEventListener('change', e => {
+    handlePhotoFiles(e.target.files);
+    e.target.value = '';
+  });
+  drop.addEventListener('dragover', e => {
+    e.preventDefault(); drop.classList.add('drag');
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault(); drop.classList.remove('drag');
+    handlePhotoFiles(e.dataTransfer.files);
+  });
+
+  // 글 작성 버튼
+  $('generateBtn').addEventListener('click', generateContent);
+
+  // 결과 액션
+  $('copyBodyBtn').addEventListener('click', copyBody);
+  $('copyTagsBtn').addEventListener('click', copyTags);
+  $('downloadPhotosBtn').addEventListener('click', downloadPhotos);
+  $('saveHistoryBtn').addEventListener('click', saveResultToHistory);
+
+  // 장소 추가 버튼
+  $('addPlaceBtn').addEventListener('click', addPlace);
+
+  // 설정
+  $('settingsBtn').addEventListener('click', () => {
+    $('apiKeyInput').value = settings.apiKey || '';
+    $('modelSelect').value = settings.model || 'claude-sonnet-4-6';
+    $('bloggerName').value = settings.bloggerName || '보랄라';
+    $('settingsModal').classList.add('show');
+  });
+  $('settingsCancel').addEventListener('click', () => $('settingsModal').classList.remove('show'));
+  $('settingsSave').addEventListener('click', () => {
+    settings.apiKey = $('apiKeyInput').value.trim();
+    settings.model = $('modelSelect').value;
+    settings.bloggerName = $('bloggerName').value.trim() || '보랄라';
+    saveSettings();
+    $('settingsModal').classList.remove('show');
+    $('apiSetupCard').style.display = settings.apiKey ? 'none' : 'block';
+    showToast('저장됐어요 ⚙️');
+  });
+
+  // 이력 필터
+  $('historyFilter').addEventListener('change', renderHistory);
+
+  // 백업/불러오기
+  $('exportBtn').addEventListener('click', () => {
+    const data = JSON.stringify(loadHistory(), null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `blog_history_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('백업 다운로드 완료');
+  });
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      try {
+        const arr = JSON.parse(ev.target.result);
+        if (!Array.isArray(arr)) throw new Error();
+        if (await showConfirm('불러오기', `${arr.length}개 추가합니다. 계속할까요?`)) {
+          const existing = loadHistory();
+          const ids = new Set(existing.map(x => x.id));
+          const merged = existing.concat(arr.filter(x => !ids.has(x.id)));
+          merged.sort((a, b) => b.id - a.id);
+          saveHistory(merged);
+          renderHistory();
+          showToast(`${arr.length}개 추가됨`);
+        }
+      } catch (err) {
+        showToast('파일 형식 오류');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // 모달 배경 클릭으로 닫기
+  $$('.modal-bg').forEach(m => {
+    m.addEventListener('click', e => {
+      if (e.target === m) m.classList.remove('show');
+    });
+  });
+
+  // 임시 저장 복원
+  const draft = loadDraft();
+  if (draft) {
+    if (draft.cat) {
+      const btn = document.querySelector(`[data-cat="${draft.cat.id}"]`);
+      if (btn) selectCategory(draft.cat.id, draft.cat.parent, draft.cat.sub);
+    }
+    if (draft.tone) {
+      state.tone = draft.tone;
+      $$('#toneToggle button').forEach(b => b.classList.toggle('active', b.dataset.tone === draft.tone));
+    }
+    if (draft.catFormData) {
+      state.catFormData = draft.catFormData;
+      renderCatForm();
+    }
+    if (draft.places && Array.isArray(draft.places)) {
+      state.places = draft.places;
+      renderPlaces();
+    }
+    $('memoTitle').value = draft.title || '';
+    $('memoKeyword').value = draft.keyword || '';
+    $('memoBody').value = draft.body || '';
+    $('bodyCount').textContent = ($('memoBody').value.length).toLocaleString() + '자';
+  }
+
+  renderHistory();
+});
+</script>
+
+</body>
+</html>
